@@ -19,7 +19,7 @@
     "action": "计算优先复检队列"
   },
   "algorithm": "Isolation Forest · 同口径留出阈值 · 参照偏移",
-  "method": "按胶囊口径分别用无故障标签的近期参照拟合隔离森林，原始异常度为 -100 × score_samples。以同口径留出段估算尾部复检线，按异常度减复检线的差值排序。单项证据用参照中位数和四分位距计算，显示偏移最大的两个实测值、参照典型值与单位。此偏移描述测量差异，复检员仍需确认原因。同口径试转需至少 30 条参照与 12 条留出，缺少待检、重复编号、量测超范围或参照全无变化时应修正计量单。",
+  "method": "按胶囊口径分别用无故障标签的近期参照拟合隔离森林，原始异常度为 -100 × score_samples。以同口径留出段估算尾部复检线，按异常度减复检线的差值排序。单项证据用参照中位数和四分位距计算，只取实测读数，显示偏移最大的两个实测值、参照典型值与单位。振动仪掉线等缺项时保留记录，空栏与实测零值分开；缺项机台用同口径留出读数模拟相同缺项校准，校准样本不足或模拟异常度可能落在复检线两侧的先补测再排复检，读数完整的机台仍按原规则交班。此偏移描述测量差异，复检员仍需确认原因。同口径试转需至少 30 条参照与 12 条留出，缺少待检、重复编号、量测超范围或参照全无变化时应修正计量单。",
   "seed_name": "ZM-1125-出货盘二十循环读数.csv",
   "scenario": [
     "08:20 导入 ZM-1125-出货盘二十循环读数.csv，核对 48 和 65 mm 两档参照与留出记录。",
@@ -27,7 +27,8 @@
     "08:55 以工程师账号运行筛查，将同口径复检线设在留出异常度第 93 百分位。",
     "09:00 在复检队列核对 ZM-TR65-04，电流中位值 1.86 A，优先检查出货盘传动。",
     "09:05 对照 ZM-TR48-01，确认 48 mm 工位中的近中位读数安排例行抽检。",
-    "09:15 导出计量交班 CSV，按超线分差交接待复检机台和对应偏移明细。",
+    "09:10 核对 ZM-TR65-06、ZM-TR48-06：振动仪掉线缺壳体振动读数，记录保留、空栏不当作零值，按同口径留出校准后列入待补测。",
+    "09:15 导出计量交班 CSV，按超线分差交接待复检机台和对应偏移明细，缺项与待补测单独注明。",
     "10:20 复检员现场重做 ZM-B17 的 20 个循环并回填机台日检表。"
   ],
   "columns": [
@@ -35,11 +36,11 @@
     {"key": "cabinet", "label": "机台编号", "type": "text"},
     {"key": "capsule_mm", "label": "胶囊口径（mm）", "type": "text", "choices": ["48", "65"]},
     {"key": "cohort", "label": "数据用途", "type": "text", "choices": ["参照", "留出", "待检"]},
-    {"key": "cycle_p90", "label": "出货间隔 P90（秒）", "type": "number", "min": 0.1, "max": 60},
-    {"key": "index_error", "label": "停位平均偏差（mm）", "type": "number", "min": 0, "max": 30},
-    {"key": "current", "label": "转盘电流 P50（A）", "type": "number", "min": 0.05, "max": 10},
-    {"key": "vibration", "label": "壳体振动 RMS（mm/s）", "type": "number", "min": 0, "max": 60},
-    {"key": "retries", "label": "重复推送（次 / 20 循环）", "type": "number", "min": 0, "max": 20}
+    {"key": "cycle_p90", "label": "出货间隔 P90（秒）", "type": "number", "min": 0.1, "max": 60, "optional": true},
+    {"key": "index_error", "label": "停位平均偏差（mm）", "type": "number", "min": 0, "max": 30, "optional": true},
+    {"key": "current", "label": "转盘电流 P50（A）", "type": "number", "min": 0.05, "max": 10, "optional": true},
+    {"key": "vibration", "label": "壳体振动 RMS（mm/s）", "type": "number", "min": 0, "max": 60, "optional": true},
+    {"key": "retries", "label": "重复推送（次 / 20 循环）", "type": "number", "min": 0, "max": 20, "optional": true}
   ],
   "parameter": {
     "key": "review_quantile",
@@ -57,6 +58,7 @@
     {"key": "score", "label": "异常度"},
     {"key": "margin", "label": "超线分差"},
     {"key": "evidence", "label": "实测与参照中位数"},
+    {"key": "missing", "label": "缺项"},
     {"key": "decision", "label": "复检安排"}
   ],
   "chart": {"key": "margin", "label": "相对同口径复检线分差"},

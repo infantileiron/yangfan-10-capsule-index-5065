@@ -44,12 +44,18 @@ def demo_rows() -> list[dict]:
                         **_readings(diameter, rng),
                     }
                 )
-        for i in range(1, 6):
+        for i in range(1, 7):
             readings = _readings(diameter, rng, centered=(i == 1))
             if diameter == "48" and i == 3:
                 readings.update(index_error=1.64, cycle_p90=2.31, retries=4)
             if diameter == "65" and i == 4:
                 readings.update(current=1.86, vibration=2.86, cycle_p90=3.94, index_error=0.70, retries=3)
+            if i == 6:
+                # 振动仪掉线：留空，不能当作实测零值；48 mm 一条模拟未越线，
+                # 65 mm 一条模拟异常度可能落在复检线两侧，两种都先补测。
+                readings["vibration"] = None
+            if diameter == "65" and i == 6:
+                readings.update(cycle_p90=2.393, index_error=0.470, current=0.657, retries=1)
             rows.append(
                 {
                     "sample_id": f"ZM-TR{diameter}-{i:02d}",
